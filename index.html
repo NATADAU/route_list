@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -350,15 +351,8 @@
     </div>
 
     <div class="group" id="patch-group" style="display:none;">
-      <h2><span class="step-num">3</span>Заплатка А — позиция</h2>
-
-      <div class="row">
-        <label>Что перекрываем</label>
-        <div class="toggle-group">
-          <button id="mode-full" class="active" data-mode="full">Весь блок шапки</button>
-          <button id="mode-line" data-mode="line">Только строку №</button>
-        </div>
-      </div>
+      <h2><span class="step-num">3</span>Заплатка — позиция</h2>
+      <div class="hint" style="margin-bottom:14px;">Перекрывает весь верх листа: от начала до строки «Исполнитель: РБОО...» включительно. Внутрь печатается новый текст.</div>
 
       <div class="row">
         <label>Верхняя граница: <span class="val" id="patch-top-val">0 px</span></label>
@@ -366,7 +360,7 @@
       </div>
       <div class="row">
         <label>Высота заплатки: <span class="val" id="patch-height-val">0 px</span></label>
-        <input type="range" id="patch-height" min="1" max="40" step="0.1" value="9">
+        <input type="range" id="patch-height" min="1" max="50" step="0.1" value="22">
       </div>
       <div class="row">
         <label>Отступ слева/справа: <span class="val" id="patch-margin-val">0 px</span></label>
@@ -384,62 +378,35 @@
     </div>
 
     <div class="group" id="text-group" style="display:none;">
-      <h2><span class="step-num">4</span>Блок А — заголовок / номер контракта</h2>
+      <h2><span class="step-num">4</span>Текст в заплатке</h2>
+
       <div class="row">
-        <label><input type="checkbox" id="show-text" checked style="width:auto;vertical-align:middle;margin-right:6px;">Печатать текст поверх заплатки А</label>
+        <label><input type="checkbox" id="show-text" checked style="width:auto;vertical-align:middle;margin-right:6px;">Печатать заголовок / номер</label>
       </div>
       <div class="row">
-        <label>Строка 1</label>
+        <label>Строка 1 — название документа</label>
         <textarea id="text-line1">Маршрутный лист по государственному контракту</textarea>
       </div>
       <div class="row">
-        <label>Строка 2</label>
+        <label>Строка 2 — номер и дата</label>
         <textarea id="text-line2">№ 0173200000225000079 от 25.11.2025</textarea>
       </div>
-      <div class="row row-inline">
-        <div style="flex:1;">
-          <label>Размер шрифта: <span class="val" id="font-size-val">0</span></label>
-          <input type="range" id="font-size" min="8" max="40" step="0.5" value="18">
-        </div>
+      <div class="row">
+        <label>Размер шрифта (строки 1-2): <span class="val" id="font-size-val">0</span></label>
+        <input type="range" id="font-size" min="8" max="40" step="0.5" value="18">
       </div>
       <div class="row">
         <label>Межстрочный интервал: <span class="val" id="line-gap-val">0</span></label>
         <input type="range" id="line-gap" min="0" max="30" step="0.5" value="8">
       </div>
       <div class="row">
-        <label><input type="checkbox" id="bold-text" checked style="width:auto;vertical-align:middle;margin-right:6px;">Жирный шрифт (блок А)</label>
-      </div>
-    </div>
-
-    <div class="group" id="patch2-group" style="display:none;">
-      <h2><span class="step-num">5</span>Блок Б — описание услуги</h2>
-
-      <div class="row">
-        <label><input type="checkbox" id="patch2-enabled" checked style="width:auto;vertical-align:middle;margin-right:6px;">Включить вторую заплатку</label>
+        <label><input type="checkbox" id="bold-text" checked style="width:auto;vertical-align:middle;margin-right:6px;">Жирный шрифт (строки 1-2)</label>
       </div>
 
-      <div class="row">
-        <label>Верхняя граница: <span class="val" id="patch2-top-val">0 px</span></label>
-        <input type="range" id="patch2-top" min="0" max="100" step="0.1" value="9">
-      </div>
-      <div class="row">
-        <label>Высота заплатки: <span class="val" id="patch2-height-val">0 px</span></label>
-        <input type="range" id="patch2-height" min="1" max="40" step="0.1" value="10">
-      </div>
-      <div class="row">
-        <label>Отступ слева/справа: <span class="val" id="patch2-margin-val">0 px</span></label>
-        <input type="range" id="patch2-margin" min="0" max="20" step="0.1" value="4">
-      </div>
-      <div class="row">
-        <label>Цвет заливки</label>
-        <div class="row-inline">
-          <input type="color" id="patch2-color" value="#ffffff">
-          <button id="pick-color-2" style="flex:1;">Пипетка по скану</button>
-        </div>
-      </div>
+      <hr style="border-color:var(--border); margin: 18px 0;">
 
-      <div class="row" style="margin-top:16px;">
-        <label><input type="checkbox" id="show-text2" checked style="width:auto;vertical-align:middle;margin-right:6px;">Печатать текст поверх заплатки Б</label>
+      <div class="row">
+        <label><input type="checkbox" id="show-text2" checked style="width:auto;vertical-align:middle;margin-right:6px;">Печатать описание услуги</label>
       </div>
       <div class="row">
         <label>Текст описания услуги</label>
@@ -447,15 +414,19 @@
         <div class="hint">Текст автоматически переносится по строкам под ширину листа.</div>
       </div>
       <div class="row">
-        <label>Размер шрифта: <span class="val" id="font-size2-val">0</span></label>
+        <label>Размер шрифта (описание): <span class="val" id="font-size2-val">0</span></label>
         <input type="range" id="font-size2" min="6" max="30" step="0.5" value="13">
       </div>
       <div class="row">
-        <label>Межстрочный интервал: <span class="val" id="line-gap2-val">0</span></label>
+        <label>Межстрочный интервал (описание): <span class="val" id="line-gap2-val">0</span></label>
         <input type="range" id="line-gap2" min="0" max="20" step="0.5" value="5">
       </div>
       <div class="row">
-        <label><input type="checkbox" id="bold-text2" style="width:auto;vertical-align:middle;margin-right:6px;">Жирный шрифт (блок Б)</label>
+        <label>Отступ перед описанием: <span class="val" id="gap-between-val">0 px</span></label>
+        <input type="range" id="gap-between" min="0" max="15" step="0.1" value="3">
+      </div>
+      <div class="row">
+        <label><input type="checkbox" id="bold-text2" style="width:auto;vertical-align:middle;margin-right:6px;">Жирный шрифт (описание)</label>
       </div>
       <div class="row">
         <label>Выравнивание текста</label>
@@ -467,7 +438,7 @@
     </div>
 
     <div class="group" id="export-group" style="display:none;">
-      <h2><span class="step-num">6</span>Сохранение</h2>
+      <h2><span class="step-num">5</span>Сохранение</h2>
       <div class="btn-row">
         <button class="primary" id="save-preset" style="flex:1;">Запомнить настройки</button>
       </div>
@@ -536,7 +507,6 @@
     deskew: document.getElementById('deskew-group'),
     patch: document.getElementById('patch-group'),
     text: document.getElementById('text-group'),
-    patch2: document.getElementById('patch2-group'),
     exportG: document.getElementById('export-group'),
   };
 
@@ -557,9 +527,8 @@
   function defaultSettings() {
     return {
       rotation: 0,
-      mode: 'full',
       patchTop: 3,
-      patchHeight: 9,
+      patchHeight: 22,
       patchMargin: 4,
       patchColor: '#ffffff',
       showText: true,
@@ -568,16 +537,12 @@
       fontSize: 18,
       lineGap: 8,
       bold: true,
-      // Блок Б — описание услуги
-      patch2Enabled: true,
-      patch2Top: 9,
-      patch2Height: 10,
-      patch2Margin: 4,
-      patch2Color: '#ffffff',
+      // Описание услуги (внутри той же заплатки, ниже заголовка)
       showText2: true,
       line3: document.getElementById('text-line3').value,
       fontSize2: 13,
       lineGap2: 5,
+      gapBetween: 3,
       bold2: false,
       align2: 'center',
     };
@@ -636,7 +601,6 @@
   function loadUIFromSettings(s) {
     document.getElementById('rotation').value = s.rotation;
     document.getElementById('rotation-val').textContent = s.rotation.toFixed(2) + '°';
-    setMode(s.mode, false);
     document.getElementById('patch-top').value = s.patchTop;
     document.getElementById('patch-height').value = s.patchHeight;
     document.getElementById('patch-margin').value = s.patchMargin;
@@ -647,16 +611,12 @@
     document.getElementById('font-size').value = s.fontSize;
     document.getElementById('line-gap').value = s.lineGap;
     document.getElementById('bold-text').checked = s.bold;
-    // Блок Б
-    document.getElementById('patch2-enabled').checked = s.patch2Enabled;
-    document.getElementById('patch2-top').value = s.patch2Top;
-    document.getElementById('patch2-height').value = s.patch2Height;
-    document.getElementById('patch2-margin').value = s.patch2Margin;
-    document.getElementById('patch2-color').value = s.patch2Color;
+    // Описание услуги
     document.getElementById('show-text2').checked = s.showText2;
     document.getElementById('text-line3').value = s.line3;
     document.getElementById('font-size2').value = s.fontSize2;
     document.getElementById('line-gap2').value = s.lineGap2;
+    document.getElementById('gap-between').value = s.gapBetween;
     document.getElementById('bold-text2').checked = s.bold2;
     document.getElementById('align2').value = s.align2;
     updateLabels();
@@ -671,7 +631,6 @@
     if (!item) return;
     item.settings = {
       rotation: parseFloat(document.getElementById('rotation').value),
-      mode: document.querySelector('.toggle-group button.active').dataset.mode,
       patchTop: parseFloat(document.getElementById('patch-top').value),
       patchHeight: parseFloat(document.getElementById('patch-height').value),
       patchMargin: parseFloat(document.getElementById('patch-margin').value),
@@ -682,16 +641,12 @@
       fontSize: parseFloat(document.getElementById('font-size').value),
       lineGap: parseFloat(document.getElementById('line-gap').value),
       bold: document.getElementById('bold-text').checked,
-      // Блок Б
-      patch2Enabled: document.getElementById('patch2-enabled').checked,
-      patch2Top: parseFloat(document.getElementById('patch2-top').value),
-      patch2Height: parseFloat(document.getElementById('patch2-height').value),
-      patch2Margin: parseFloat(document.getElementById('patch2-margin').value),
-      patch2Color: document.getElementById('patch2-color').value,
+      // Описание услуги
       showText2: document.getElementById('show-text2').checked,
       line3: document.getElementById('text-line3').value,
       fontSize2: parseFloat(document.getElementById('font-size2').value),
       lineGap2: parseFloat(document.getElementById('line-gap2').value),
+      gapBetween: parseFloat(document.getElementById('gap-between').value),
       bold2: document.getElementById('bold-text2').checked,
       align2: document.getElementById('align2').value,
     };
@@ -708,17 +663,14 @@
     document.getElementById('patch-margin-val').textContent = pctToPx(document.getElementById('patch-margin').value, w) + ' px';
     document.getElementById('font-size-val').textContent = document.getElementById('font-size').value + ' px';
     document.getElementById('line-gap-val').textContent = document.getElementById('line-gap').value + ' px';
-    // Блок Б
-    document.getElementById('patch2-top-val').textContent = pctToPx(document.getElementById('patch2-top').value, h) + ' px';
-    document.getElementById('patch2-height-val').textContent = pctToPx(document.getElementById('patch2-height').value, h) + ' px';
-    document.getElementById('patch2-margin-val').textContent = pctToPx(document.getElementById('patch2-margin').value, w) + ' px';
     document.getElementById('font-size2-val').textContent = document.getElementById('font-size2').value + ' px';
     document.getElementById('line-gap2-val').textContent = document.getElementById('line-gap2').value + ' px';
+    document.getElementById('gap-between-val').textContent = pctToPx(document.getElementById('gap-between').value, h) + ' px';
   }
 
   // ---------- Controls wiring ----------
   ['rotation','patch-top','patch-height','patch-margin','font-size','line-gap',
-   'patch2-top','patch2-height','patch2-margin','font-size2','line-gap2'].forEach(id => {
+   'font-size2','line-gap2','gap-between'].forEach(id => {
     document.getElementById(id).addEventListener('input', () => {
       updateLabels();
       syncSettingsFromUI();
@@ -726,21 +678,12 @@
     });
   });
   ['patch-color','show-text','text-line1','text-line2','bold-text',
-   'patch2-enabled','patch2-color','show-text2','text-line3','bold-text2','align2'].forEach(id => {
+   'show-text2','text-line3','bold-text2','align2'].forEach(id => {
     document.getElementById(id).addEventListener('input', () => {
       syncSettingsFromUI();
       draw();
     });
   });
-
-  function setMode(mode, persist) {
-    document.querySelectorAll('.toggle-group button').forEach(b => {
-      b.classList.toggle('active', b.dataset.mode === mode);
-    });
-    if (persist !== false) { syncSettingsFromUI(); draw(); }
-  }
-  document.getElementById('mode-full').addEventListener('click', () => setMode('full'));
-  document.getElementById('mode-line').addEventListener('click', () => setMode('line'));
 
   document.getElementById('reset-rotation').addEventListener('click', () => {
     document.getElementById('rotation').value = 0;
@@ -813,26 +756,22 @@
   }
 
   // ---------- Color picker ----------
-  let pickingTarget = null; // 'patch-color' or 'patch2-color'
+  let pickingActive = false;
   document.getElementById('pick-color').addEventListener('click', () => {
-    pickingTarget = 'patch-color';
-    statusBadge.textContent = 'Кликните по нужному месту на скане…';
-  });
-  document.getElementById('pick-color-2').addEventListener('click', () => {
-    pickingTarget = 'patch2-color';
+    pickingActive = true;
     statusBadge.textContent = 'Кликните по нужному месту на скане…';
   });
 
   canvas.addEventListener('click', e => {
-    if (!pickingTarget) return;
+    if (!pickingActive) return;
     const rect = canvas.getBoundingClientRect();
     const x = Math.round((e.clientX - rect.left) / rect.width * canvas.width);
     const y = Math.round((e.clientY - rect.top) / rect.height * canvas.height);
     const pixel = ctx.getImageData(x, y, 1, 1).data;
     const hex = '#' + [pixel[0],pixel[1],pixel[2]].map(v => v.toString(16).padStart(2,'0')).join('');
-    document.getElementById(pickingTarget).value = hex;
+    document.getElementById('patch-color').value = hex;
     statusBadge.textContent = `Цвет взят: ${hex}`;
-    pickingTarget = null;
+    pickingActive = false;
     syncSettingsFromUI();
     draw();
   });
@@ -876,7 +815,7 @@
     ctx.drawImage(img, 0, 0);
     ctx.restore();
 
-    // 2. patch A (заголовок / номер контракта)
+    // 2. единая заплатка (от верха листа до строки "Исполнитель")
     const patchTopPx = s.patchTop/100 * canvas.height;
     const patchHeightPx = s.patchHeight/100 * canvas.height;
     const marginPx = s.patchMargin/100 * canvas.width;
@@ -886,61 +825,42 @@
     ctx.fillStyle = s.patchColor;
     ctx.fillRect(patchX, patchTopPx, patchW, patchHeightPx);
 
-    // 3. text A
+    // 3. текст внутри заплатки: заголовок+номер сверху, описание услуги снизу
+    ctx.fillStyle = '#1a1a1a';
+    let cursorY = patchTopPx + (patchHeightPx * 0.06);
+
     if (s.showText) {
-      ctx.fillStyle = '#1a1a1a';
       const weight = s.bold ? '700' : '400';
       ctx.font = `${weight} ${s.fontSize}px "Times New Roman", serif`;
       ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
+      ctx.textBaseline = 'top';
       const centerX = canvas.width/2;
-      const line1Y = patchTopPx + patchHeightPx/2 - s.lineGap/2;
-      const line2Y = patchTopPx + patchHeightPx/2 + s.lineGap/2 + s.fontSize*0.55;
-      if (s.line1.trim()) ctx.fillText(s.line1, centerX, line1Y);
-      if (s.line2.trim()) ctx.fillText(s.line2, centerX, line2Y);
+      if (s.line1.trim()) { ctx.fillText(s.line1, centerX, cursorY); cursorY += s.fontSize * 1.15; }
+      if (s.line2.trim()) { ctx.fillText(s.line2, centerX, cursorY); cursorY += s.fontSize * 1.15; }
     }
 
-    // 4. patch B (описание услуги)
-    let patch2TopPx = 0, patch2HeightPx = 0, patch2X = 0, patch2W = 0;
-    if (s.patch2Enabled) {
-      patch2TopPx = s.patch2Top/100 * canvas.height;
-      patch2HeightPx = s.patch2Height/100 * canvas.height;
-      const margin2Px = s.patch2Margin/100 * canvas.width;
-      patch2X = margin2Px;
-      patch2W = canvas.width - margin2Px*2;
-
-      ctx.fillStyle = s.patch2Color;
-      ctx.fillRect(patch2X, patch2TopPx, patch2W, patch2HeightPx);
-
-      if (s.showText2 && s.line3.trim()) {
-        ctx.fillStyle = '#1a1a1a';
-        const weight2 = s.bold2 ? '700' : '400';
-        ctx.font = `${weight2} ${s.fontSize2}px "Times New Roman", serif`;
-        ctx.textBaseline = 'middle';
-        const lines = wrapText(ctx, s.line3, patch2W * 0.96);
-        const lineH = s.fontSize2 + s.lineGap2;
-        const totalH = lines.length * lineH;
-        let startY = patch2TopPx + patch2HeightPx/2 - totalH/2 + lineH/2;
-        if (s.align2 === 'center') {
-          ctx.textAlign = 'center';
-          lines.forEach((line, i) => ctx.fillText(line, canvas.width/2, startY + i*lineH));
-        } else {
-          ctx.textAlign = 'left';
-          lines.forEach((line, i) => ctx.fillText(line, patch2X, startY + i*lineH));
-        }
+    if (s.showText2 && s.line3.trim()) {
+      cursorY += s.gapBetween/100 * canvas.height;
+      const weight2 = s.bold2 ? '700' : '400';
+      ctx.font = `${weight2} ${s.fontSize2}px "Times New Roman", serif`;
+      ctx.textBaseline = 'top';
+      const lines = wrapText(ctx, s.line3, patchW * 0.96);
+      const lineH = s.fontSize2 + s.lineGap2;
+      if (s.align2 === 'center') {
+        ctx.textAlign = 'center';
+        lines.forEach((line, i) => ctx.fillText(line, canvas.width/2, cursorY + i*lineH));
+      } else {
+        ctx.textAlign = 'left';
+        lines.forEach((line, i) => ctx.fillText(line, patchX, cursorY + i*lineH));
       }
     }
 
-    // guide outlines (only visual aid, not part of export — redrawn clean separately)
+    // guide outline (only visual aid, not part of export — redrawn clean separately)
     ctx.save();
     ctx.strokeStyle = 'rgba(79,140,255,0.55)';
     ctx.lineWidth = Math.max(1, canvas.width*0.0015);
     ctx.setLineDash([8,6]);
     ctx.strokeRect(patchX, patchTopPx, patchW, patchHeightPx);
-    if (s.patch2Enabled) {
-      ctx.strokeStyle = 'rgba(224,162,58,0.65)';
-      ctx.strokeRect(patch2X, patch2TopPx, patch2W, patch2HeightPx);
-    }
     ctx.restore();
 
     applyZoomStyle();
@@ -1019,45 +939,32 @@
     octx.fillStyle = s.patchColor;
     octx.fillRect(patchX, patchTopPx, patchW, patchHeightPx);
 
+    octx.fillStyle = '#1a1a1a';
+    let cursorY = patchTopPx + (patchHeightPx * 0.06);
+
     if (s.showText) {
-      octx.fillStyle = '#1a1a1a';
       const weight = s.bold ? '700' : '400';
       octx.font = `${weight} ${s.fontSize}px "Times New Roman", serif`;
       octx.textAlign = 'center';
-      octx.textBaseline = 'middle';
+      octx.textBaseline = 'top';
       const centerX = off.width/2;
-      const line1Y = patchTopPx + patchHeightPx/2 - s.lineGap/2;
-      const line2Y = patchTopPx + patchHeightPx/2 + s.lineGap/2 + s.fontSize*0.55;
-      if (s.line1.trim()) octx.fillText(s.line1, centerX, line1Y);
-      if (s.line2.trim()) octx.fillText(s.line2, centerX, line2Y);
+      if (s.line1.trim()) { octx.fillText(s.line1, centerX, cursorY); cursorY += s.fontSize * 1.15; }
+      if (s.line2.trim()) { octx.fillText(s.line2, centerX, cursorY); cursorY += s.fontSize * 1.15; }
     }
 
-    if (s.patch2Enabled) {
-      const patch2TopPx = s.patch2Top/100 * off.height;
-      const patch2HeightPx = s.patch2Height/100 * off.height;
-      const margin2Px = s.patch2Margin/100 * off.width;
-      const patch2X = margin2Px;
-      const patch2W = off.width - margin2Px*2;
-
-      octx.fillStyle = s.patch2Color;
-      octx.fillRect(patch2X, patch2TopPx, patch2W, patch2HeightPx);
-
-      if (s.showText2 && s.line3.trim()) {
-        octx.fillStyle = '#1a1a1a';
-        const weight2 = s.bold2 ? '700' : '400';
-        octx.font = `${weight2} ${s.fontSize2}px "Times New Roman", serif`;
-        octx.textBaseline = 'middle';
-        const lines = wrapText(octx, s.line3, patch2W * 0.96);
-        const lineH = s.fontSize2 + s.lineGap2;
-        const totalH = lines.length * lineH;
-        let startY = patch2TopPx + patch2HeightPx/2 - totalH/2 + lineH/2;
-        if (s.align2 === 'center') {
-          octx.textAlign = 'center';
-          lines.forEach((line, i) => octx.fillText(line, off.width/2, startY + i*lineH));
-        } else {
-          octx.textAlign = 'left';
-          lines.forEach((line, i) => octx.fillText(line, patch2X, startY + i*lineH));
-        }
+    if (s.showText2 && s.line3.trim()) {
+      cursorY += s.gapBetween/100 * off.height;
+      const weight2 = s.bold2 ? '700' : '400';
+      octx.font = `${weight2} ${s.fontSize2}px "Times New Roman", serif`;
+      octx.textBaseline = 'top';
+      const lines = wrapText(octx, s.line3, patchW * 0.96);
+      const lineH = s.fontSize2 + s.lineGap2;
+      if (s.align2 === 'center') {
+        octx.textAlign = 'center';
+        lines.forEach((line, i) => octx.fillText(line, off.width/2, cursorY + i*lineH));
+      } else {
+        octx.textAlign = 'left';
+        lines.forEach((line, i) => octx.fillText(line, patchX, cursorY + i*lineH));
       }
     }
     return off;
