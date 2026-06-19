@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Замена шапки документа</title>
+<style>
+  :root {
+    --bg: #1e1f22;
+    --panel: #27292d;
+    --panel-2: #303237;
+    --border: #3e4046;
+    --text: #e8e8ea;
+    --text-dim: #9a9ca3;
+    --accent: #4f8cff;
+    --accent-soft: #4f8cff22;
+    --ok: #4cb46b;
+    --warn: #e0a23a;
+    --danger: #e05a4c;
+    --radius: 8px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+  header {
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  header h1 {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 0;
+    color: var(--text);
+  }
+  header .sub {
+    font-size: 12.5px;
+    color: var(--text-dim);
+    margin-top: 2px;
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    gap: 0;
+    min-height: calc(100vh - 65px);
+  }
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+  }
+  aside {
+    background: var(--panel);
+    border-right: 1px solid var(--border);
+    padding: 18px;
+    overflow-y: auto;
+    max-height: calc(100vh - 65px);
+  }
+  main {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    overflow: auto;
+  }
+  .group {
+    margin-bottom: 22px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--border);
+  }
+  .group:last-child { border-bottom: none; }
+  .group h2 {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-dim);
+    margin: 0 0 12px 0;
+    font-weight: 600;
+  }
+  label {
+    display: block;
+    font-size: 13px;
+    margin-bottom: 4px;
+    color: var(--text);
+  }
+  .row {
+    margin-bottom: 14px;
+  }
+  .row-inline {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .val {
+    font-variant-numeric: tabular-nums;
+    color: var(--accent);
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+  }
+  input[type="text"], input[type="number"], textarea, select {
+    width: 100%;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-size: 13px;
+    font-family: inherit;
+  }
+  textarea {
+    resize: vertical;
+    min-height: 56px;
+    line-height: 1.4;
+  }
+  input[type="color"] {
+    width: 44px;
+    height: 32px;
+    padding: 2px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--panel-2);
+    cursor: pointer;
+  }
+  button {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 6px;
+    padding: 9px 14px;
+    font-size: 13px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.15s;
+  }
+  button:hover { background: #383a40; }
+  button.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: white;
+    font-weight: 600;
+  }
+  button.primary:hover { background: #3d7aef; }
+  button.ghost {
+    background: transparent;
+  }
+  button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+  .btn-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .file-drop {
+    border: 1.5px dashed var(--border);
+    border-radius: var(--radius);
+    padding: 22px 14px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+    font-size: 13px;
+    color: var(--text-dim);
+  }
+  .file-drop:hover, .file-drop.drag {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--text);
+  }
+  .file-drop input { display: none; }
+  .canvas-wrap {
+    position: relative;
+    background: #0c0d0f;
+    border-radius: var(--radius);
+    box-shadow: 0 0 0 1px var(--border);
+    overflow: hidden;
+    max-width: 100%;
+    line-height: 0;
+  }
+  canvas {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    cursor: crosshair;
+  }
+  .empty-state {
+    color: var(--text-dim);
+    font-size: 14px;
+    line-height: 1.6;
+    text-align: center;
+    padding: 80px 20px;
+    max-width: 420px;
+  }
+  .toolbar-top {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+    width: 100%;
+    max-width: 900px;
+    justify-content: space-between;
+  }
+  .zoom-controls {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .badge {
+    font-size: 11px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    padding: 3px 9px;
+    border-radius: 20px;
+    color: var(--text-dim);
+  }
+  .badge.ok { color: var(--ok); border-color: var(--ok); }
+  .hint {
+    font-size: 12px;
+    color: var(--text-dim);
+    line-height: 1.5;
+    margin-top: 6px;
+  }
+  .toggle-group {
+    display: flex;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .toggle-group button {
+    flex: 1;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+  }
+  .toggle-group button.active {
+    background: var(--accent);
+    color: white;
+  }
+  .queue {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    max-height: 180px;
+    overflow-y: auto;
+  }
+  .queue-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    cursor: pointer;
+    background: var(--panel-2);
+    border: 1px solid transparent;
+  }
+  .queue-item.active {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .queue-item .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--text-dim);
+    flex-shrink: 0;
+  }
+  .queue-item.done .dot { background: var(--ok); }
+  .queue-item span.name {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .preset-saved {
+    font-size: 11.5px;
+    color: var(--ok);
+    margin-top: 6px;
+    display: none;
+  }
+  footer {
+    padding: 14px 24px;
+    font-size: 11.5px;
+    color: var(--text-dim);
+    border-top: 1px solid var(--border);
+    text-align: center;
+  }
+  .step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+    margin-right: 6px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Замена шапки документа</h1>
+    <div class="sub">Заплатка по координатам + выравнивание скана. Всё считается в браузере, файлы никуда не уходят.</div>
+  </div>
+  <div class="badge" id="status-badge">Файл не загружен</div>
+</header>
+
+<div class="layout">
+  <aside>
+
+    <div class="group">
+      <h2><span class="step-num">1</span>Загрузка скана</h2>
+      <div class="file-drop" id="drop-zone">
+        Перетащите изображение(я) сюда<br>или нажмите, чтобы выбрать<br>
+        <span style="font-size:11px;opacity:0.7">JPEG / PNG, можно сразу несколько</span>
+        <input type="file" id="file-input" accept="image/*" multiple>
+      </div>
+      <div class="queue" id="queue" style="margin-top:10px;"></div>
+    </div>
+
+    <div class="group" id="deskew-group" style="display:none;">
+      <h2><span class="step-num">2</span>Выравнивание (deskew)</h2>
+      <div class="btn-row" style="margin-bottom:10px;">
+        <button id="auto-deskew">Авто-выровнять</button>
+        <button id="reset-rotation" class="ghost">Сброс</button>
+      </div>
+      <div class="row">
+        <label>Угол поворота: <span class="val" id="rotation-val">0.00°</span></label>
+        <input type="range" id="rotation" min="-15" max="15" step="0.05" value="0">
+      </div>
+      <div class="hint">Авто-выравнивание ищет наклон по горизонтальным линиям таблицы. Если промахнулось — подкрутите ползунком вручную.</div>
+    </div>
+
+    <div class="group" id="patch-group" style="display:none;">
+      <h2><span class="step-num">3</span>Заплатка А — позиция</h2>
+
+      <div class="row">
+        <label>Что перекрываем</label>
+        <div class="toggle-group">
+          <button id="mode-full" class="active" data-mode="full">Весь блок шапки</button>
+          <button id="mode-line" data-mode="line">Только строку №</button>
+        </div>
+      </div>
+
+      <div class="row">
+        <label>Верхняя граница: <span class="val" id="patch-top-val">0 px</span></label>
+        <input type="range" id="patch-top" min="0" max="100" step="0.1" value="3">
+      </div>
+      <div class="row">
+        <label>Высота заплатки: <span class="val" id="patch-height-val">0 px</span></label>
+        <input type="range" id="patch-height" min="1" max="40" step="0.1" value="9">
+      </div>
+      <div class="row">
+        <label>Отступ слева/справа: <span class="val" id="patch-margin-val">0 px</span></label>
+        <input type="range" id="patch-margin" min="0" max="20" step="0.1" value="4">
+      </div>
+
+      <div class="row">
+        <label>Цвет заливки</label>
+        <div class="row-inline">
+          <input type="color" id="patch-color" value="#ffffff">
+          <button id="pick-color" style="flex:1;">Пипетка по скану</button>
+        </div>
+        <div class="hint">Пипетка берёт цвет фона прямо со скана — обычно даёт менее заметный шов, чем чистый белый.</div>
+      </div>
+    </div>
+
+    <div class="group" id="text-group" style="display:none;">
+      <h2><span class="step-num">4</span>Блок А — заголовок / номер контракта</h2>
+      <div class="row">
+        <label><input type="checkbox" id="show-text" checked style="width:auto;vertical-align:middle;margin-right:6px;">Печатать текст поверх заплатки А</label>
+      </div>
+      <div class="row">
+        <label>Строка 1</label>
+        <textarea id="text-line1">Маршрутный лист по государственному контракту</textarea>
+      </div>
+      <div class="row">
+        <label>Строка 2</label>
+        <textarea id="text-line2">№ 0173200000225000079 от 25.11.2025</textarea>
+      </div>
+      <div class="row row-inline">
+        <div style="flex:1;">
+          <label>Размер шрифта: <span class="val" id="font-size-val">0</span></label>
+          <input type="range" id="font-size" min="8" max="40" step="0.5" value="18">
+        </div>
+      </div>
+      <div class="row">
+        <label>Межстрочный интервал: <span class="val" id="line-gap-val">0</span></label>
+        <input type="range" id="line-gap" min="0" max="30" step="0.5" value="8">
+      </div>
+      <div class="row">
+        <label><input type="checkbox" id="bold-text" checked style="width:auto;vertical-align:middle;margin-right:6px;">Жирный шрифт (блок А)</label>
+      </div>
+    </div>
+
+    <div class="group" id="patch2-group" style="display:none;">
+      <h2><span class="step-num">5</span>Блок Б — описание услуги</h2>
+
+      <div class="row">
+        <label><input type="checkbox" id="patch2-enabled" checked style="width:auto;vertical-align:middle;margin-right:6px;">Включить вторую заплатку</label>
+      </div>
+
+      <div class="row">
+        <label>Верхняя граница: <span class="val" id="patch2-top-val">0 px</span></label>
+        <input type="range" id="patch2-top" min="0" max="100" step="0.1" value="9">
+      </div>
+      <div class="row">
+        <label>Высота заплатки: <span class="val" id="patch2-height-val">0 px</span></label>
+        <input type="range" id="patch2-height" min="1" max="40" step="0.1" value="10">
+      </div>
+      <div class="row">
+        <label>Отступ слева/справа: <span class="val" id="patch2-margin-val">0 px</span></label>
+        <input type="range" id="patch2-margin" min="0" max="20" step="0.1" value="4">
+      </div>
+      <div class="row">
+        <label>Цвет заливки</label>
+        <div class="row-inline">
+          <input type="color" id="patch2-color" value="#ffffff">
+          <button id="pick-color-2" style="flex:1;">Пипетка по скану</button>
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:16px;">
+        <label><input type="checkbox" id="show-text2" checked style="width:auto;vertical-align:middle;margin-right:6px;">Печатать текст поверх заплатки Б</label>
+      </div>
+      <div class="row">
+        <label>Текст описания услуги</label>
+        <textarea id="text-line3" style="min-height:90px;">Оказание услуг по социально-психологической, социально-педагогической, социально-средовой реабилитации детей-инвалидов в возрасте от 3 до 17 лет включительно с нарушениями психической деятельности различной степени тяжести и причин происхождения</textarea>
+        <div class="hint">Текст автоматически переносится по строкам под ширину листа.</div>
+      </div>
+      <div class="row">
+        <label>Размер шрифта: <span class="val" id="font-size2-val">0</span></label>
+        <input type="range" id="font-size2" min="6" max="30" step="0.5" value="13">
+      </div>
+      <div class="row">
+        <label>Межстрочный интервал: <span class="val" id="line-gap2-val">0</span></label>
+        <input type="range" id="line-gap2" min="0" max="20" step="0.5" value="5">
+      </div>
+      <div class="row">
+        <label><input type="checkbox" id="bold-text2" style="width:auto;vertical-align:middle;margin-right:6px;">Жирный шрифт (блок Б)</label>
+      </div>
+      <div class="row">
+        <label>Выравнивание текста</label>
+        <select id="align2">
+          <option value="center">По центру</option>
+          <option value="left">По левому краю</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="group" id="export-group" style="display:none;">
+      <h2><span class="step-num">6</span>Сохранение</h2>
+      <div class="btn-row">
+        <button class="primary" id="save-preset" style="flex:1;">Запомнить настройки</button>
+      </div>
+      <div class="preset-saved" id="preset-saved-msg">✓ Настройки сохранены для этого макета</div>
+      <div class="hint" style="margin: 10px 0;">При следующем похожем листе нажмите «Применить сохранённые», чтобы не настраивать заново.</div>
+      <div class="btn-row">
+        <button id="apply-preset" style="flex:1;">Применить сохранённые</button>
+      </div>
+      <hr style="border-color:var(--border); margin: 16px 0;">
+      <div class="btn-row">
+        <button class="primary" id="export-current" style="flex:1;">Сохранить этот лист (PNG)</button>
+      </div>
+      <div class="btn-row" style="margin-top:8px;">
+        <button id="export-all" style="flex:1;">Сохранить все из очереди</button>
+      </div>
+    </div>
+
+  </aside>
+
+  <main>
+    <div class="toolbar-top" id="toolbar-top" style="display:none;">
+      <div class="zoom-controls">
+        <button id="zoom-out">−</button>
+        <span class="badge" id="zoom-val">100%</span>
+        <button id="zoom-in">+</button>
+        <button id="zoom-fit" class="ghost">По размеру</button>
+      </div>
+      <div class="badge" id="dim-badge"></div>
+    </div>
+
+    <div class="canvas-wrap" id="canvas-wrap">
+      <div class="empty-state" id="empty-state">
+        Загрузите скан слева, чтобы начать.<br><br>
+        Инструмент:<br>
+        1) выравнивает перекошенный скан,<br>
+        2) накладывает заплатку нужного цвета и высоты на старую шапку,<br>
+        3) печатает поверх новый текст заголовка,<br>
+        4) сохраняет результат в исходном разрешении — без новых полей и без потери чёткости.
+      </div>
+      <canvas id="canvas" style="display:none;"></canvas>
+    </div>
+  </main>
+</div>
+
+<footer>
+  Все вычисления происходят локально в браузере — изображения никуда не отправляются.
+</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  // ---------- State ----------
+  let queue = []; // {name, img, rotation, patchTop, patchHeight, patchMargin, patchColor, mode, done}
+  let activeIndex = -1;
+  let zoom = 1;
+
+  const canvas = document.getElementById('canvas');
+  const ctx = canvas.getContext('2d');
+  const emptyState = document.getElementById('empty-state');
+  const toolbarTop = document.getElementById('toolbar-top');
+  const statusBadge = document.getElementById('status-badge');
+  const dimBadge = document.getElementById('dim-badge');
+
+  const groups = {
+    deskew: document.getElementById('deskew-group'),
+    patch: document.getElementById('patch-group'),
+    text: document.getElementById('text-group'),
+    patch2: document.getElementById('patch2-group'),
+    exportG: document.getElementById('export-group'),
+  };
+
+  // ---------- File loading ----------
+  const dropZone = document.getElementById('drop-zone');
+  const fileInput = document.getElementById('file-input');
+
+  dropZone.addEventListener('click', () => fileInput.click());
+  dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag'); });
+  dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag'));
+  dropZone.addEventListener('drop', e => {
+    e.preventDefault();
+    dropZone.classList.remove('drag');
+    handleFiles(e.dataTransfer.files);
+  });
+  fileInput.addEventListener('change', e => handleFiles(e.target.files));
+
+  function defaultSettings() {
+    return {
+      rotation: 0,
+      mode: 'full',
+      patchTop: 3,
+      patchHeight: 9,
+      patchMargin: 4,
+      patchColor: '#ffffff',
+      showText: true,
+      line1: document.getElementById('text-line1').value,
+      line2: document.getElementById('text-line2').value,
+      fontSize: 18,
+      lineGap: 8,
+      bold: true,
+      // Блок Б — описание услуги
+      patch2Enabled: true,
+      patch2Top: 9,
+      patch2Height: 10,
+      patch2Margin: 4,
+      patch2Color: '#ffffff',
+      showText2: true,
+      line3: document.getElementById('text-line3').value,
+      fontSize2: 13,
+      lineGap2: 5,
+      bold2: false,
+      align2: 'center',
+    };
+  }
+
+  function handleFiles(files) {
+    const savedPreset = loadPreset();
+    [...files].forEach(file => {
+      if (!file.type.startsWith('image/')) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        const img = new Image();
+        img.onload = () => {
+          const item = {
+            name: file.name,
+            img: img,
+            done: false,
+            settings: savedPreset ? Object.assign(defaultSettings(), savedPreset) : defaultSettings(),
+          };
+          queue.push(item);
+          renderQueue();
+          if (activeIndex === -1) selectItem(0);
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function renderQueue() {
+    const q = document.getElementById('queue');
+    q.innerHTML = '';
+    queue.forEach((item, i) => {
+      const div = document.createElement('div');
+      div.className = 'queue-item' + (i === activeIndex ? ' active' : '') + (item.done ? ' done' : '');
+      div.innerHTML = `<span class="dot"></span><span class="name">${item.name}</span>`;
+      div.onclick = () => selectItem(i);
+      q.appendChild(div);
+    });
+  }
+
+  function selectItem(i) {
+    activeIndex = i;
+    renderQueue();
+    loadUIFromSettings(queue[i].settings);
+    statusBadge.textContent = `Лист ${i+1} из ${queue.length}: ${queue[i].name}`;
+    statusBadge.classList.add('ok');
+    emptyState.style.display = 'none';
+    canvas.style.display = 'block';
+    toolbarTop.style.display = 'flex';
+    Object.values(groups).forEach(g => g.style.display = 'block');
+    fitZoom();
+    draw();
+  }
+
+  function loadUIFromSettings(s) {
+    document.getElementById('rotation').value = s.rotation;
+    document.getElementById('rotation-val').textContent = s.rotation.toFixed(2) + '°';
+    setMode(s.mode, false);
+    document.getElementById('patch-top').value = s.patchTop;
+    document.getElementById('patch-height').value = s.patchHeight;
+    document.getElementById('patch-margin').value = s.patchMargin;
+    document.getElementById('patch-color').value = s.patchColor;
+    document.getElementById('show-text').checked = s.showText;
+    document.getElementById('text-line1').value = s.line1;
+    document.getElementById('text-line2').value = s.line2;
+    document.getElementById('font-size').value = s.fontSize;
+    document.getElementById('line-gap').value = s.lineGap;
+    document.getElementById('bold-text').checked = s.bold;
+    // Блок Б
+    document.getElementById('patch2-enabled').checked = s.patch2Enabled;
+    document.getElementById('patch2-top').value = s.patch2Top;
+    document.getElementById('patch2-height').value = s.patch2Height;
+    document.getElementById('patch2-margin').value = s.patch2Margin;
+    document.getElementById('patch2-color').value = s.patch2Color;
+    document.getElementById('show-text2').checked = s.showText2;
+    document.getElementById('text-line3').value = s.line3;
+    document.getElementById('font-size2').value = s.fontSize2;
+    document.getElementById('line-gap2').value = s.lineGap2;
+    document.getElementById('bold-text2').checked = s.bold2;
+    document.getElementById('align2').value = s.align2;
+    updateLabels();
+  }
+
+  function currentItem() {
+    return activeIndex >= 0 ? queue[activeIndex] : null;
+  }
+
+  function syncSettingsFromUI() {
+    const item = currentItem();
+    if (!item) return;
+    item.settings = {
+      rotation: parseFloat(document.getElementById('rotation').value),
+      mode: document.querySelector('.toggle-group button.active').dataset.mode,
+      patchTop: parseFloat(document.getElementById('patch-top').value),
+      patchHeight: parseFloat(document.getElementById('patch-height').value),
+      patchMargin: parseFloat(document.getElementById('patch-margin').value),
+      patchColor: document.getElementById('patch-color').value,
+      showText: document.getElementById('show-text').checked,
+      line1: document.getElementById('text-line1').value,
+      line2: document.getElementById('text-line2').value,
+      fontSize: parseFloat(document.getElementById('font-size').value),
+      lineGap: parseFloat(document.getElementById('line-gap').value),
+      bold: document.getElementById('bold-text').checked,
+      // Блок Б
+      patch2Enabled: document.getElementById('patch2-enabled').checked,
+      patch2Top: parseFloat(document.getElementById('patch2-top').value),
+      patch2Height: parseFloat(document.getElementById('patch2-height').value),
+      patch2Margin: parseFloat(document.getElementById('patch2-margin').value),
+      patch2Color: document.getElementById('patch2-color').value,
+      showText2: document.getElementById('show-text2').checked,
+      line3: document.getElementById('text-line3').value,
+      fontSize2: parseFloat(document.getElementById('font-size2').value),
+      lineGap2: parseFloat(document.getElementById('line-gap2').value),
+      bold2: document.getElementById('bold-text2').checked,
+      align2: document.getElementById('align2').value,
+    };
+  }
+
+  function updateLabels() {
+    const item = currentItem();
+    const pctToPx = (pct, dim) => item ? Math.round(pct/100*dim) : 0;
+    const h = item ? item.img.height : 0;
+    const w = item ? item.img.width : 0;
+    document.getElementById('rotation-val').textContent = parseFloat(document.getElementById('rotation').value).toFixed(2) + '°';
+    document.getElementById('patch-top-val').textContent = pctToPx(document.getElementById('patch-top').value, h) + ' px';
+    document.getElementById('patch-height-val').textContent = pctToPx(document.getElementById('patch-height').value, h) + ' px';
+    document.getElementById('patch-margin-val').textContent = pctToPx(document.getElementById('patch-margin').value, w) + ' px';
+    document.getElementById('font-size-val').textContent = document.getElementById('font-size').value + ' px';
+    document.getElementById('line-gap-val').textContent = document.getElementById('line-gap').value + ' px';
+    // Блок Б
+    document.getElementById('patch2-top-val').textContent = pctToPx(document.getElementById('patch2-top').value, h) + ' px';
+    document.getElementById('patch2-height-val').textContent = pctToPx(document.getElementById('patch2-height').value, h) + ' px';
+    document.getElementById('patch2-margin-val').textContent = pctToPx(document.getElementById('patch2-margin').value, w) + ' px';
+    document.getElementById('font-size2-val').textContent = document.getElementById('font-size2').value + ' px';
+    document.getElementById('line-gap2-val').textContent = document.getElementById('line-gap2').value + ' px';
+  }
+
+  // ---------- Controls wiring ----------
+  ['rotation','patch-top','patch-height','patch-margin','font-size','line-gap',
+   'patch2-top','patch2-height','patch2-margin','font-size2','line-gap2'].forEach(id => {
+    document.getElementById(id).addEventListener('input', () => {
+      updateLabels();
+      syncSettingsFromUI();
+      draw();
+    });
+  });
+  ['patch-color','show-text','text-line1','text-line2','bold-text',
+   'patch2-enabled','patch2-color','show-text2','text-line3','bold-text2','align2'].forEach(id => {
+    document.getElementById(id).addEventListener('input', () => {
+      syncSettingsFromUI();
+      draw();
+    });
+  });
+
+  function setMode(mode, persist) {
+    document.querySelectorAll('.toggle-group button').forEach(b => {
+      b.classList.toggle('active', b.dataset.mode === mode);
+    });
+    if (persist !== false) { syncSettingsFromUI(); draw(); }
+  }
+  document.getElementById('mode-full').addEventListener('click', () => setMode('full'));
+  document.getElementById('mode-line').addEventListener('click', () => setMode('line'));
+
+  document.getElementById('reset-rotation').addEventListener('click', () => {
+    document.getElementById('rotation').value = 0;
+    updateLabels(); syncSettingsFromUI(); draw();
+  });
+
+  // ---------- Auto deskew ----------
+  document.getElementById('auto-deskew').addEventListener('click', () => {
+    const item = currentItem();
+    if (!item) return;
+    statusBadge.textContent = 'Анализ наклона…';
+    setTimeout(() => {
+      const angle = detectSkewAngle(item.img);
+      document.getElementById('rotation').value = angle.toFixed(2);
+      updateLabels();
+      syncSettingsFromUI();
+      draw();
+      statusBadge.textContent = `Найден угол: ${angle.toFixed(2)}°`;
+    }, 30);
+  });
+
+  // Простой детектор наклона: ищет угол, при котором горизонтальные тёмные линии
+  // (границы таблицы) дают наиболее "острый" профиль проекции по строкам.
+  function detectSkewAngle(img) {
+    const w = 500;
+    const h = Math.round(img.height * (w / img.width));
+    const off = document.createElement('canvas');
+    off.width = w; off.height = h;
+    const octx = off.getContext('2d');
+    octx.drawImage(img, 0, 0, w, h);
+    const data = octx.getImageData(0, 0, w, h).data;
+
+    // grayscale + threshold (тёмные пиксели = текст/линии)
+    const gray = new Uint8Array(w*h);
+    for (let i = 0; i < w*h; i++) {
+      const r = data[i*4], g = data[i*4+1], b = data[i*4+2];
+      const lum = 0.299*r + 0.587*g + 0.114*b;
+      gray[i] = lum < 170 ? 1 : 0;
+    }
+
+    let bestAngle = 0, bestScore = -Infinity;
+    for (let a = -8; a <= 8; a += 0.25) {
+      const rad = a * Math.PI / 180;
+      const cos = Math.cos(rad), sin = Math.sin(rad);
+      const rowSums = new Float64Array(h);
+      // сэмплируем с шагом, чтобы не тормозить
+      for (let y = 0; y < h; y += 1) {
+        let sum = 0;
+        for (let x = 0; x < w; x += 2) {
+          // обратное преобразование координат под углом a вокруг центра
+          const cx = w/2, cy = h/2;
+          const dx = x - cx, dy = y - cy;
+          const sx = Math.round(cx + dx*cos - dy*sin);
+          const sy = Math.round(cy + dx*sin + dy*cos);
+          if (sx >= 0 && sx < w && sy >= 0 && sy < h) {
+            sum += gray[sy*w + sx];
+          }
+        }
+        rowSums[y] = sum;
+      }
+      // оценка "резкости" профиля — сумма квадратов разностей соседних строк
+      let score = 0;
+      for (let y = 1; y < h; y++) {
+        const d = rowSums[y] - rowSums[y-1];
+        score += d*d;
+      }
+      if (score > bestScore) { bestScore = score; bestAngle = a; }
+    }
+    return -bestAngle; // знак под систему координат canvas rotate
+  }
+
+  // ---------- Color picker ----------
+  let pickingTarget = null; // 'patch-color' or 'patch2-color'
+  document.getElementById('pick-color').addEventListener('click', () => {
+    pickingTarget = 'patch-color';
+    statusBadge.textContent = 'Кликните по нужному месту на скане…';
+  });
+  document.getElementById('pick-color-2').addEventListener('click', () => {
+    pickingTarget = 'patch2-color';
+    statusBadge.textContent = 'Кликните по нужному месту на скане…';
+  });
+
+  canvas.addEventListener('click', e => {
+    if (!pickingTarget) return;
+    const rect = canvas.getBoundingClientRect();
+    const x = Math.round((e.clientX - rect.left) / rect.width * canvas.width);
+    const y = Math.round((e.clientY - rect.top) / rect.height * canvas.height);
+    const pixel = ctx.getImageData(x, y, 1, 1).data;
+    const hex = '#' + [pixel[0],pixel[1],pixel[2]].map(v => v.toString(16).padStart(2,'0')).join('');
+    document.getElementById(pickingTarget).value = hex;
+    statusBadge.textContent = `Цвет взят: ${hex}`;
+    pickingTarget = null;
+    syncSettingsFromUI();
+    draw();
+  });
+
+  // ---------- Text wrapping helper ----------
+  function wrapText(context, text, maxWidth) {
+    const words = text.trim().split(/\s+/);
+    const lines = [];
+    let current = '';
+    for (const word of words) {
+      const test = current ? current + ' ' + word : word;
+      if (context.measureText(test).width > maxWidth && current) {
+        lines.push(current);
+        current = word;
+      } else {
+        current = test;
+      }
+    }
+    if (current) lines.push(current);
+    return lines;
+  }
+
+  // ---------- Drawing ----------
+  function draw() {
+    const item = currentItem();
+    if (!item) return;
+    const img = item.img;
+    const s = item.settings;
+
+    canvas.width = img.width;
+    canvas.height = img.height;
+    dimBadge.textContent = `${img.width} × ${img.height} px`;
+
+    ctx.save();
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+
+    // 1. rotate (deskew)
+    ctx.translate(canvas.width/2, canvas.height/2);
+    ctx.rotate(s.rotation * Math.PI/180);
+    ctx.translate(-canvas.width/2, -canvas.height/2);
+    ctx.drawImage(img, 0, 0);
+    ctx.restore();
+
+    // 2. patch A (заголовок / номер контракта)
+    const patchTopPx = s.patchTop/100 * canvas.height;
+    const patchHeightPx = s.patchHeight/100 * canvas.height;
+    const marginPx = s.patchMargin/100 * canvas.width;
+    const patchX = marginPx;
+    const patchW = canvas.width - marginPx*2;
+
+    ctx.fillStyle = s.patchColor;
+    ctx.fillRect(patchX, patchTopPx, patchW, patchHeightPx);
+
+    // 3. text A
+    if (s.showText) {
+      ctx.fillStyle = '#1a1a1a';
+      const weight = s.bold ? '700' : '400';
+      ctx.font = `${weight} ${s.fontSize}px "Times New Roman", serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const centerX = canvas.width/2;
+      const line1Y = patchTopPx + patchHeightPx/2 - s.lineGap/2;
+      const line2Y = patchTopPx + patchHeightPx/2 + s.lineGap/2 + s.fontSize*0.55;
+      if (s.line1.trim()) ctx.fillText(s.line1, centerX, line1Y);
+      if (s.line2.trim()) ctx.fillText(s.line2, centerX, line2Y);
+    }
+
+    // 4. patch B (описание услуги)
+    let patch2TopPx = 0, patch2HeightPx = 0, patch2X = 0, patch2W = 0;
+    if (s.patch2Enabled) {
+      patch2TopPx = s.patch2Top/100 * canvas.height;
+      patch2HeightPx = s.patch2Height/100 * canvas.height;
+      const margin2Px = s.patch2Margin/100 * canvas.width;
+      patch2X = margin2Px;
+      patch2W = canvas.width - margin2Px*2;
+
+      ctx.fillStyle = s.patch2Color;
+      ctx.fillRect(patch2X, patch2TopPx, patch2W, patch2HeightPx);
+
+      if (s.showText2 && s.line3.trim()) {
+        ctx.fillStyle = '#1a1a1a';
+        const weight2 = s.bold2 ? '700' : '400';
+        ctx.font = `${weight2} ${s.fontSize2}px "Times New Roman", serif`;
+        ctx.textBaseline = 'middle';
+        const lines = wrapText(ctx, s.line3, patch2W * 0.96);
+        const lineH = s.fontSize2 + s.lineGap2;
+        const totalH = lines.length * lineH;
+        let startY = patch2TopPx + patch2HeightPx/2 - totalH/2 + lineH/2;
+        if (s.align2 === 'center') {
+          ctx.textAlign = 'center';
+          lines.forEach((line, i) => ctx.fillText(line, canvas.width/2, startY + i*lineH));
+        } else {
+          ctx.textAlign = 'left';
+          lines.forEach((line, i) => ctx.fillText(line, patch2X, startY + i*lineH));
+        }
+      }
+    }
+
+    // guide outlines (only visual aid, not part of export — redrawn clean separately)
+    ctx.save();
+    ctx.strokeStyle = 'rgba(79,140,255,0.55)';
+    ctx.lineWidth = Math.max(1, canvas.width*0.0015);
+    ctx.setLineDash([8,6]);
+    ctx.strokeRect(patchX, patchTopPx, patchW, patchHeightPx);
+    if (s.patch2Enabled) {
+      ctx.strokeStyle = 'rgba(224,162,58,0.65)';
+      ctx.strokeRect(patch2X, patch2TopPx, patch2W, patch2HeightPx);
+    }
+    ctx.restore();
+
+    applyZoomStyle();
+  }
+
+  function applyZoomStyle() {
+    canvas.style.width = (canvas.width * zoom) + 'px';
+    canvas.style.height = (canvas.height * zoom) + 'px';
+  }
+
+  // ---------- Zoom ----------
+  document.getElementById('zoom-in').onclick = () => { zoom = Math.min(zoom*1.2, 4); updateZoomLabel(); applyZoomStyle(); };
+  document.getElementById('zoom-out').onclick = () => { zoom = Math.max(zoom/1.2, 0.1); updateZoomLabel(); applyZoomStyle(); };
+  document.getElementById('zoom-fit').onclick = () => fitZoom();
+  function updateZoomLabel() { document.getElementById('zoom-val').textContent = Math.round(zoom*100) + '%'; }
+  function fitZoom() {
+    const item = currentItem();
+    if (!item) return;
+    const wrap = document.getElementById('canvas-wrap');
+    const maxW = Math.min(820, window.innerWidth - 420);
+    zoom = Math.min(1, maxW / item.img.width);
+    updateZoomLabel();
+    applyZoomStyle();
+  }
+  window.addEventListener('resize', () => { if (currentItem()) applyZoomStyle(); });
+
+  // ---------- Presets (localStorage) ----------
+  const PRESET_KEY = 'header_patch_preset_v1';
+  document.getElementById('save-preset').addEventListener('click', () => {
+    syncSettingsFromUI();
+    const item = currentItem();
+    if (!item) return;
+    localStorage.setItem(PRESET_KEY, JSON.stringify(item.settings));
+    const msg = document.getElementById('preset-saved-msg');
+    msg.style.display = 'block';
+    setTimeout(() => msg.style.display = 'none', 2500);
+  });
+  document.getElementById('apply-preset').addEventListener('click', () => {
+    const preset = loadPreset();
+    const item = currentItem();
+    if (!preset || !item) return;
+    item.settings = Object.assign({}, preset);
+    loadUIFromSettings(item.settings);
+    draw();
+  });
+  function loadPreset() {
+    try {
+      const raw = localStorage.getItem(PRESET_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch(e) { return null; }
+  }
+
+  // ---------- Export ----------
+  function renderClean(item) {
+    // Перерисовка без направляющей пунктирной рамки — для экспорта
+    const img = item.img;
+    const s = item.settings;
+    const off = document.createElement('canvas');
+    off.width = img.width;
+    off.height = img.height;
+    const octx = off.getContext('2d');
+
+    octx.save();
+    octx.translate(off.width/2, off.height/2);
+    octx.rotate(s.rotation * Math.PI/180);
+    octx.translate(-off.width/2, -off.height/2);
+    octx.drawImage(img, 0, 0);
+    octx.restore();
+
+    const patchTopPx = s.patchTop/100 * off.height;
+    const patchHeightPx = s.patchHeight/100 * off.height;
+    const marginPx = s.patchMargin/100 * off.width;
+    const patchX = marginPx;
+    const patchW = off.width - marginPx*2;
+
+    octx.fillStyle = s.patchColor;
+    octx.fillRect(patchX, patchTopPx, patchW, patchHeightPx);
+
+    if (s.showText) {
+      octx.fillStyle = '#1a1a1a';
+      const weight = s.bold ? '700' : '400';
+      octx.font = `${weight} ${s.fontSize}px "Times New Roman", serif`;
+      octx.textAlign = 'center';
+      octx.textBaseline = 'middle';
+      const centerX = off.width/2;
+      const line1Y = patchTopPx + patchHeightPx/2 - s.lineGap/2;
+      const line2Y = patchTopPx + patchHeightPx/2 + s.lineGap/2 + s.fontSize*0.55;
+      if (s.line1.trim()) octx.fillText(s.line1, centerX, line1Y);
+      if (s.line2.trim()) octx.fillText(s.line2, centerX, line2Y);
+    }
+
+    if (s.patch2Enabled) {
+      const patch2TopPx = s.patch2Top/100 * off.height;
+      const patch2HeightPx = s.patch2Height/100 * off.height;
+      const margin2Px = s.patch2Margin/100 * off.width;
+      const patch2X = margin2Px;
+      const patch2W = off.width - margin2Px*2;
+
+      octx.fillStyle = s.patch2Color;
+      octx.fillRect(patch2X, patch2TopPx, patch2W, patch2HeightPx);
+
+      if (s.showText2 && s.line3.trim()) {
+        octx.fillStyle = '#1a1a1a';
+        const weight2 = s.bold2 ? '700' : '400';
+        octx.font = `${weight2} ${s.fontSize2}px "Times New Roman", serif`;
+        octx.textBaseline = 'middle';
+        const lines = wrapText(octx, s.line3, patch2W * 0.96);
+        const lineH = s.fontSize2 + s.lineGap2;
+        const totalH = lines.length * lineH;
+        let startY = patch2TopPx + patch2HeightPx/2 - totalH/2 + lineH/2;
+        if (s.align2 === 'center') {
+          octx.textAlign = 'center';
+          lines.forEach((line, i) => octx.fillText(line, off.width/2, startY + i*lineH));
+        } else {
+          octx.textAlign = 'left';
+          lines.forEach((line, i) => octx.fillText(line, patch2X, startY + i*lineH));
+        }
+      }
+    }
+    return off;
+  }
+
+  function downloadCanvas(off, filename) {
+    off.toBlob(blob => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    }, 'image/png', 1.0);
+  }
+
+  document.getElementById('export-current').addEventListener('click', () => {
+    const item = currentItem();
+    if (!item) return;
+    syncSettingsFromUI();
+    const off = renderClean(item);
+    const base = item.name.replace(/\.[^.]+$/, '');
+    downloadCanvas(off, base + '_fixed.png');
+    item.done = true;
+    renderQueue();
+  });
+
+  document.getElementById('export-all').addEventListener('click', async () => {
+    syncSettingsFromUI();
+    for (let i = 0; i < queue.length; i++) {
+      const item = queue[i];
+      const off = renderClean(item);
+      const base = item.name.replace(/\.[^.]+$/, '');
+      downloadCanvas(off, base + '_fixed.png');
+      item.done = true;
+      await new Promise(r => setTimeout(r, 250)); // небольшая пауза между скачиваниями
+    }
+    renderQueue();
+  });
+
+})();
+</script>
+</body>
+</html>
